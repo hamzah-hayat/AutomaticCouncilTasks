@@ -1,9 +1,23 @@
 ﻿namespace = act_steward_automation
 
 act_steward_automation.0001 = {
+	type = character_event
 	hidden = yes
 
+	trigger = {
+		act_can_resume_county_task = {
+			POSITION = councillor_steward
+			DEFAULT_TASK = task_collect_taxes
+		}
+		act_promote_culture_is_shown = yes
+		tgp_natural_disaster_councillor_available_for_task_trigger = yes
+	}
+
 	immediate = {
-		act_steward_automatic_task_promote_culture_start = yes
+		act_assign_next_county = {
+			TASK = task_promote_culture
+			VALID_COUNTY = act_is_potential_county_for_promote_culture
+			SCORE = popular_opinion
+		}
 	}
 }

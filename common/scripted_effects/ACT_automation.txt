@@ -1,0 +1,113 @@
+﻿# Pick the target when the event fires, after the old task has stopped.
+# Ownership, faith and control can all change while the event is pending.
+# VALID_COUNTY is evaluated on each candidate title, never on scope:county
+# (the county from the previous task).
+act_assign_next_county = {
+	scope:councillor_liege = {
+		# 1. The ruler's capital.
+		if = {
+			limit = {
+				exists = capital_county
+				capital_county = { $VALID_COUNTY$ = yes }
+			}
+			capital_county = { save_scope_as = act_target_county }
+		}
+
+		# 2. Personally held counties. Visit each title once, regardless of baronies.
+		if = {
+			limit = { NOT = { exists = scope:act_target_county } }
+			ordered_held_title = {
+				title_tier = county
+				limit = { $VALID_COUNTY$ = yes }
+				order_by = $SCORE$
+				position = 0
+				check_range_bounds = no
+				save_scope_as = act_target_county
+			}
+		}
+
+		# 3. Direct vassals. Prefer the highest eligible rank, then the best score.
+		if = {
+			limit = { NOT = { exists = scope:act_target_county } }
+			ordered_vassal = {
+				limit = {
+					highest_held_title_tier = tier_empire
+					exists = capital_county
+					capital_county = { $VALID_COUNTY$ = yes }
+				}
+				alternative_limit = {
+					highest_held_title_tier = tier_kingdom
+					exists = capital_county
+					capital_county = { $VALID_COUNTY$ = yes }
+				}
+				alternative_limit = {
+					highest_held_title_tier = tier_duchy
+					exists = capital_county
+					capital_county = { $VALID_COUNTY$ = yes }
+				}
+				alternative_limit = {
+					highest_held_title_tier = tier_county
+					exists = capital_county
+					capital_county = { $VALID_COUNTY$ = yes }
+				}
+				order_by = capital_county.$SCORE$
+				position = 0
+				check_range_bounds = no
+				capital_county = { save_scope_as = act_target_county }
+			}
+		}
+
+		# 4. For each direct vassal, collect the highest eligible rank below them.
+		if = {
+			limit = { NOT = { exists = scope:act_target_county } }
+			every_vassal = {
+				every_vassal_or_below = {
+					limit = {
+						highest_held_title_tier = tier_kingdom
+						exists = capital_county
+						capital_county = { $VALID_COUNTY$ = yes }
+					}
+					alternative_limit = {
+						highest_held_title_tier = tier_duchy
+						exists = capital_county
+						capital_county = { $VALID_COUNTY$ = yes }
+					}
+					alternative_limit = {
+						highest_held_title_tier = tier_county
+						exists = capital_county
+						capital_county = { $VALID_COUNTY$ = yes }
+					}
+					capital_county = { add_to_temporary_list = act_vassal_capitals }
+				}
+			}
+			ordered_in_list = {
+				list = act_vassal_capitals
+				order_by = $SCORE$
+				position = 0
+				check_range_bounds = no
+				save_scope_as = act_target_county
+			}
+		}
+
+		# 5. Other eligible counties under this ruler, including when playing a vassal.
+		if = {
+			limit = { NOT = { exists = scope:act_target_county } }
+			ordered_sub_realm_county = {
+				limit = { $VALID_COUNTY$ = yes }
+				order_by = $SCORE$
+				position = 0
+				check_range_bounds = no
+				save_scope_as = act_target_county
+			}
+		}
+	}
+
+	# With no valid county, leave the councillor on their default task.
+	if = {
+		limit = { exists = scope:act_target_county }
+		set_council_task = {
+			task_type = $TASK$
+			target = scope:act_target_county.title_province
+		}
+	}
+}

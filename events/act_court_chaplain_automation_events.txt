@@ -1,9 +1,23 @@
 ﻿namespace = act_court_chaplain_automation
 
 act_court_chaplain_automation.0001 = {
+	type = character_event
 	hidden = yes
 
+	trigger = {
+		act_can_resume_county_task = {
+			POSITION = councillor_court_chaplain
+			DEFAULT_TASK = task_religious_relations
+		}
+		act_chaplain_can_convert = yes
+	}
+
 	immediate = {
-		act_court_chaplain_automatic_task_conversion_start = yes
+		# Vanilla saves each candidate as county_check before entering a struggle.
+		act_assign_next_county = {
+			TASK = task_conversion
+			VALID_COUNTY = task_conversion_valid_county_trigger
+			SCORE = popular_opinion
+		}
 	}
 }
