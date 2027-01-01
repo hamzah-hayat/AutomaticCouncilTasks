@@ -1,0 +1,13 @@
+﻿# A delayed event must not follow a councillor to a different council,
+# take over a replacement's job, or undo a player's new assignment.
+act_can_resume_county_task = {
+	is_alive = yes
+	this = scope:councillor
+	exists = scope:councillor_liege
+	scope:councillor_liege = {
+		is_alive = yes
+		is_ai = no
+		cp:$POSITION$ ?= scope:councillor
+	}
+	is_performing_council_task = $DEFAULT_TASK$
+}

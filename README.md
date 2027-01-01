@@ -1,39 +1,37 @@
 # Automatic Council Tasks
-A mod for Crusader Kings 3 (CK3) that automates the selection of counties for key councillor tasks, reducing micromanagement and improving gameplay flow.
-It does this by automatically choosing another valid target for each task for the councillor to do once the last task is complete.
 
-## Features
-This mod automates the following council tasks:
+**Version 1.3.0 for Crusader Kings III 1.21.2 (Florin)**
 
-### Court Chaplain: Convert Faith
-Automatically selects the most optimal county to convert, prioritizing:
+Assign your Court Chaplain to Convert Faith, your Marshal to Increase Control, or your Steward to Promote Culture. After the county is finished, the same councillor looks for another eligible county the following day. The AI keeps its usual behaviour.
 
-1. Liege’s capital
-2. Counties in the liege’s realm
-3. Capitals of direct vassals
-4. Capitals of sub-vassals
-5. Any remaining counties
+- **Convert Faith** follows the game's conversion rules, including differences in rite, religious protections and struggle restrictions.
+- **Increase Control** continues until the county reaches its own control baseline and has no corruption left. Removing corruption can lower control, so the Marshal may still have work to do there.
+- **Promote Culture** respects culture restrictions from holding court and the Steward's availability for disaster recovery.
 
-Counties are chosen based on highest opinion first.
+You can stop the automation by switching tasks before the current county is finished. If you give the councillor another assignment during the one-day wait, the mod leaves it alone. If no county qualifies, the councillor stays on their default task. Assign a county manually to start again.
 
-### Marshal: Increase Control
-Automatically selects counties to increase control, using the same prioritization as above, with counties chosen by highest control.
+## Which county comes next?
 
-### Steward: Promote Culture
-Automatically selects counties to promote culture, using the same prioritization as above, with counties chosen by highest opinion.
+The first group with an eligible county wins.
 
-## Vanilla Override Information
-This mod overrides the vanilla council tasks for Promote Culture, Increase Control and Convert. It also adds new council task definitions and automation logic. 
-All files are prefixed with ACT_ to avoid conflicts and ensure compatibility with other mods.
+1. Your capital.
+2. Other counties you hold personally.
+3. Capitals of your direct vassals, starting with the highest eligible rank.
+4. Capitals of indirect vassals, taking the highest eligible rank under each direct vassal.
+5. Other counties in your sub-realm.
 
-## Compatibility
-Compatible with CK3 version 1.19.*
-Should be compatible with most mods that do not override the same council task logic.
+Within a group of eligible counties, the Chaplain and Steward prefer the highest popular opinion. The Marshal prefers the highest current control.
 
-## Installation
-Install via the Steam workshop and enable "Automatic Council Tasks" in the CK3 launcher
-Or to manually install extract the mod to your CK3 mods folder.
+## Installation and compatibility
+
+Subscribe to [Automatic Council Tasks on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3604126943) and enable it in your CK3 launcher playset. For a manual installation, create a local mod in the launcher and copy the contents of this repository into its mod folder. Enable only one copy.
+
+The mod overrides three council tasks in full. Other mods that replace the same definitions can conflict.
+
+- `task_conversion`
+- `task_increase_control`
+- `task_promote_culture`
 
 ## Credits
-Created by Chickenboy
-Based heavily on the Auto convert / promote / control mods by slaneche
+
+Created by Chickenboy. Based on the Auto convert / promote / control mods by slaneche.

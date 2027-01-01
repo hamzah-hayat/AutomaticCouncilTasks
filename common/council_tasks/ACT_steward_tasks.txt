@@ -8,13 +8,17 @@
 	restart_on_finish = yes
 	highlight_own_realm = yes
 
+	is_shown = {
+		act_promote_culture_is_shown = yes
+	}
+
 	asset = {
 		icon = "gfx/interface/icons/council_task_types/task_promote_culture.dds"
 		background = "gfx/interface/buttons/button_round_bg.dds"
 		frame = "gfx/interface/buttons/button_round_frame.dds"
 		glow = "gfx/particles/halo.dds"
 	}
-	
+
 	effect_desc = {
 		desc = {
 			desc = task_promote_culture_effect_desc
@@ -61,7 +65,7 @@
 						}
 					}
 				}
-				desc = task_promote_culture_improve_county_opinion
+				desc = task_promote_culture_improve_popular_opinion
 			}
 			triggered_desc = {
 				trigger = {
@@ -130,20 +134,30 @@
 		}
 
 		add = steward_promote_culture_contextual_bonuses
-		
-		if = { # Development reduces the speed. Should be the last non-multiply modifier applied to avoid negative values
+
+		if = { # Prosperity reduces the speed. Should be the last non-multiply modifier applied to avoid negative values
 			limit = {
 				exists = scope:county
 				scope:county = {
-					development_level > 0
+					prosperity_level > 0
 				}
 			}
 			add = {
-				value = scope:county.promote_culture_development_penalty
-				desc = STEWARD_PROMOTE_CULTURE_DEVELOPMENT_PENALTY
+				value = scope:county.promote_culture_prosperity_penalty
+				desc = STEWARD_PROMOTE_CULTURE_PROSPERITY_PENALTY
 			}
 		}
-		
+		if = {
+			limit = { exists = scope:county.title_province }
+			multiply = {
+				value = 1
+				subtract = {
+					value = scope:county.title_province.province_size_level
+					multiply = promote_culture_settlement_size_penalty_step
+				}
+				desc = STEWARD_PROMOTE_CULTURE_SETTLEMENT_SIZE
+			}
+		}
 		# Conversion speed game rules
 		if = {
 			limit = {
@@ -238,17 +252,7 @@
 
 	potential_county = {
 		scope:county = {
-			is_landless_type_title = no
-			culture != scope:councillor_liege.culture
-			trigger_if = {
-				limit = {
-					scope:councillor_liege = { has_variable = hold_court_8130_culture_block }
-				}
-				custom_tooltip = {
-					text = hold_court_8130_conversion_tt
-					culture != scope:councillor_liege.var:hold_court_8130_culture_block
-				}
-			}
+			act_is_potential_county_for_promote_culture = yes
 		}
 		trigger_if = {
 			limit = {
@@ -516,24 +520,10 @@
 		}
 	}
 
-	on_cancel_task_county = {
-		if = {
-			limit = {
-				scope:councillor_liege = { 
-					is_ai = no
-					any_sub_realm_county = {
-						act_is_potential_county_for_promote_culture = yes
-					}
-				}
-			}
-			act_steward_automatic_task_promote_culture = yes
-		}
-	}
-
 	on_finish_task_county = {
 		scope:councillor_liege = {
 			if = {
-				limit = {	
+				limit = {
 					NOT = {
 						culture = {
 							is_hybrid_culture = yes
@@ -584,6 +574,14 @@
 		}
 		scope:councillor = {
 			start_default_task = yes
+		}
+
+		# ACT: wait until the completed task has returned to the default.
+		if = {
+			limit = { scope:councillor_liege = { is_ai = no } }
+			scope:councillor = {
+				trigger_event = { id = act_steward_automation.0001 days = 1 }
+			}
 		}
 	}
 
@@ -741,7 +739,7 @@
 			}
 			multiply = 0
 		}
-		
+
 		# AI directive
 		if = {
 			limit = {

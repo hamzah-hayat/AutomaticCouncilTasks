@@ -1,4 +1,15 @@
-﻿# Same as potential_county trigger in task_promote_culture for steward
+﻿# Shared by the manual task and its next-day automation event.
+act_promote_culture_is_shown = {
+	scope:councillor_liege = {
+		trigger_if = {
+			limit = {
+				government_has_flag = government_is_republic
+			}
+			is_landed = yes
+		}
+	}
+}
+
 act_is_potential_county_for_promote_culture = {
 	is_landless_type_title = no
 	culture != scope:councillor_liege.culture
@@ -8,7 +19,7 @@ act_is_potential_county_for_promote_culture = {
 		}
 		custom_tooltip = {
 			text = hold_court_8130_conversion_tt
-			NOT = { culture = scope:councillor_liege.var:hold_court_8130_culture_block }
+			culture != scope:councillor_liege.var:hold_court_8130_culture_block
 		}
 	}
 }

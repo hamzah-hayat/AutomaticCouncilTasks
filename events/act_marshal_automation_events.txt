@@ -1,9 +1,21 @@
 ﻿namespace = act_marshal_automation
 
 act_marshal_automation.0001 = {
+	type = character_event
 	hidden = yes
 
+	trigger = {
+		act_can_resume_county_task = {
+			POSITION = councillor_marshal
+			DEFAULT_TASK = task_organize_levies
+		}
+	}
+
 	immediate = {
-		act_marshal_automatic_task_increase_control_start = yes
+		act_assign_next_county = {
+			TASK = task_increase_control
+			VALID_COUNTY = act_is_potential_county_for_increase_control
+			SCORE = county_control
+		}
 	}
 }
